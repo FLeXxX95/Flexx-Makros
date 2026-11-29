@@ -53,7 +53,9 @@
     const fields=['code','product_name','product_name_de','generic_name','generic_name_de','brands','quantity','image_front_small_url','nutriments'];
     const requests=[
      async()=>{
-      const params=new URLSearchParams({q:term,page:'1',page_size:'20'});\n      ['de','en'].forEach(lang=>params.append('langs',lang));\n      fields.forEach(field=>params.append('fields',field));
+      const params=new URLSearchParams({q:term,page:'1',page_size:'20'});
+      ['de','en'].forEach(lang=>params.append('langs',lang));
+      fields.forEach(field=>params.append('fields',field));
       const response=await fetch(`https://search.openfoodfacts.org/search?${params.toString()}`,{headers:{'Accept':'application/json'}});
       if(!response.ok)throw Error(`Search-a-licious HTTP ${response.status}`);
       const data=await response.json();
