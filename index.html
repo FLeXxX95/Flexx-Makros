@@ -34,5 +34,6 @@
   <dialog id="entryDialog" class="modal"><form method="dialog" class="modal-head"><div><div class="eyebrow">TAGEBUCH</div><h2 id="entryTitle">Lebensmittel hinzufügen</h2></div><button class="icon-btn close-btn" aria-label="Schließen">×</button></form><div class="modal-content"><div class="choice-grid"><button class="choice-card" id="scanChoice"><span>▦</span><b>Barcode scannen</b><small>Mit Kamera oder Nummer</small></button><button class="choice-card" id="searchChoice"><span>⌕</span><b>Lebensmittel suchen</b><small>Open Food Facts</small></button><button class="choice-card" id="manualChoice"><span>＋</span><b>Manuell eingeben</b><small>Eigene Nährwerte</small></button></div><div id="entryStage"></div></div></dialog>
   <dialog id="confirmDialog" class="modal small-modal"><div class="modal-content" id="confirmContent"></div></dialog>
   <div class="toast" id="toast" role="status"></div>
+  <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js" defer></script>
   <script src="app.js" defer></script>
 </body></html>
