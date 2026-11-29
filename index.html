@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101411"><meta name="description" content="Dein privater, lokaler Ernährungs-Tracker.">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css">
+  <title>Flexx-Fit Ernährung</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar"><a class="brand" href="#today" aria-label="Flexx-Fit Ernährung Startseite"><span class="brand-mark">F</span><span>FLEXX<span class="muted">FIT</span><small>ERNÄHRUNG</small></span></a><button class="icon-btn" id="settingsShortcut" aria-label="Einstellungen">⚙</button></header>
+    <main id="mainContent">
+      <section id="todayView" class="view active">
+        <div class="date-row"><button class="icon-btn" id="prevDay" aria-label="Vorheriger Tag">‹</button><div><div class="eyebrow" id="dateLabel"></div><button class="text-btn" id="todayButton">Heute</button></div><button class="icon-btn" id="nextDay" aria-label="Nächster Tag">›</button></div>
+        <div class="hero-card card"><div class="hero-heading"><div><div class="eyebrow">TAGESBILANZ</div><h1>Kalorien</h1></div><span class="status-pill" id="calorieStatus">Heute</span></div>
+          <div class="calorie-layout"><div class="ring" id="calorieRing"><div><strong id="kcalTotal">0</strong><span>kcal</span></div></div><div class="calorie-details"><div class="muted">Tagesziel</div><strong><span id="kcalGoal">2.000</span> kcal</strong><div class="remaining"><b id="kcalRemaining">2.000</b><span>kcal übrig</span></div></div></div>
+          <div class="progress-track"><div class="progress-fill" id="kcalProgress"></div></div>
+        </div>
+        <div class="section-heading"><h2>Makros</h2><button class="text-btn" data-go="settings">Ziele anpassen</button></div>
+        <div class="macro-grid" id="macroCards"></div>
+        <div class="section-heading meal-title"><h2>Mahlzeiten</h2><button class="text-btn" id="addFoodTop">＋ Hinzufügen</button></div>
+        <div id="meals"></div>
+        <div class="privacy-note">🔒 Deine Einträge bleiben auf diesem Gerät.</div>
+      </section>
+      <section id="historyView" class="view"><div class="page-heading"><div class="eyebrow">DEIN ÜBERBLICK</div><h1>Verlauf</h1><p class="muted">Deine letzten 7 Tage</p></div><div id="historyList" class="stack"></div></section>
+      <section id="foodsView" class="view"><div class="page-heading"><div class="eyebrow">DEINE SAMMLUNG</div><h1>Lebensmittel</h1><p class="muted">Eigene und zuletzt erfasste Produkte</p></div><button class="primary wide" id="createFoodFromLibrary">＋ Lebensmittel anlegen</button><div id="foodLibrary" class="stack"></div></section>
+      <section id="settingsView" class="view"><div class="page-heading"><div class="eyebrow">PERSÖNLICH</div><h1>Einstellungen</h1></div><div class="card settings-card"><h2>Tagesziele</h2><p class="muted">Trage deine persönlichen Ziele ein.</p><form id="goalsForm" class="form-grid"><label>Kalorien <span>kcal</span><input name="kcal" type="number" min="0" step="1" required></label><label>Kohlenhydrate <span>g</span><input name="carbsG" type="number" min="0" step="1" required></label><label>Eiweiß <span>g</span><input name="proteinG" type="number" min="0" step="1" required></label><label>Fett <span>g</span><input name="fatG" type="number" min="0" step="1" required></label><button class="primary wide" type="submit">Ziele speichern</button></form></div>
+        <div class="card settings-card"><h2>Datensicherung</h2><p class="muted">Exportiere deine lokalen Daten als JSON oder stelle ein Backup wieder her.</p><div class="button-row"><button class="secondary" id="exportButton">JSON exportieren</button><label class="secondary file-label">Backup importieren<input id="importFile" type="file" accept="application/json,.json" hidden></label></div></div>
+        <div class="card settings-card"><h2>App-Daten</h2><p class="muted">Die App benötigt kein Konto. Nur Produktsuchen senden eine Anfrage an Open Food Facts.</p><button class="danger" id="clearData">Alle Daten löschen</button><div class="about">Flexx-Fit Ernährung · lokal auf deinem Gerät</div></div>
+      </section>
+    </main>
+    <nav class="bottom-nav" aria-label="Hauptnavigation"><button class="nav-item active" data-tab="today"><span>◉</span>Heute</button><button class="nav-item" data-tab="history"><span>▤</span>Verlauf</button><button class="nav-add" id="navAdd" aria-label="Lebensmittel erfassen">＋</button><button class="nav-item" data-tab="foods"><span>◫</span>Lebensmittel</button><button class="nav-item" data-tab="settings"><span>⚙</span>Mehr</button></nav>
+  </div>
+  <dialog id="entryDialog" class="modal"><form method="dialog" class="modal-head"><div><div class="eyebrow">TAGEBUCH</div><h2 id="entryTitle">Lebensmittel hinzufügen</h2></div><button class="icon-btn close-btn" aria-label="Schließen">×</button></form><div class="modal-content"><div class="choice-grid"><button class="choice-card" id="scanChoice"><span>▦</span><b>Barcode scannen</b><small>Mit Kamera oder Nummer</small></button><button class="choice-card" id="searchChoice"><span>⌕</span><b>Lebensmittel suchen</b><small>Open Food Facts</small></button><button class="choice-card" id="manualChoice"><span>＋</span><b>Manuell eingeben</b><small>Eigene Nährwerte</small></button></div><div id="entryStage"></div></div></dialog>
+  <dialog id="confirmDialog" class="modal small-modal"><div class="modal-content" id="confirmContent"></div></dialog>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js" defer></script>
+</body></html>
