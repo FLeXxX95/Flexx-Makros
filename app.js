@@ -36,16 +36,24 @@
  function searchPrompt(initial='',barcode=false){$('#entryStage').innerHTML=`<div class="field"><h3>${barcode?'Barcode eingeben':'Lebensmittel suchen'}</h3><label>${barcode?'Barcode':'Suchbegriff'}<input id="searchTerm" value="${esc(initial)}" placeholder="${barcode?'z. B. 4001234567890':'z. B. Naturjoghurt'}"></label><button class="primary" id="doSearch">${barcode?'Produkt finden':'Suchen'}</button></div>`;$('#doSearch').onclick=()=>{const term=$('#searchTerm').value.trim();if(!term){toast('Bitte einen Suchbegriff eingeben.');return}searchFoods(term,barcode)}}
  async function scanView(){const stage=$('#entryStage');stage.innerHTML=`<div class="field"><h3>Barcode scannen</h3><p>Richte die Rückkamera auf den Barcode. Beim ersten Start fragt Safari nach Kamerazugriff.</p><div class="scanner-box" id="scannerBox">Kamera wird gestartet …</div><p class="source-note" id="scannerStatus" aria-live="polite">Bitte erlaube den Kamerazugriff.</p><div class="field-row"><button class="secondary" id="manualBarcode">Barcode eintippen</button><button class="secondary" id="stopScan">Kamera stoppen</button></div></div>`;$('#manualBarcode').onclick=()=>{stopScanner();searchPrompt('',true)};$('#stopScan').onclick=()=>{stopScanner();$('#scannerStatus').textContent='Kamera gestoppt.'};
   const box=$('#scannerBox'),status=$('#scannerStatus');
-  if(!navigator.mediaDevices?.getUserMedia){box.textContent='Safari stellt keinen Kamerazugriff bereit. Öffne diese Seite direkt in Safari über HTTPS.';return}
-  if(!window.ZXing?.BrowserMultiFormatReader){box.textContent='Der Barcode-Scanner konnte nicht geladen werden. Bitte prüfe deine Internetverbindung oder gib den Barcode manuell ein.';return}
+  if(!navigator.mediaDevices?.getUserMedia){box.textContent='Safari stellt keinen Kamerazugriff bereit. Öffne diese Seite direkt in Safari über HTTPS (nicht in einer eingebetteten Vorschau).';return}
   try{
-    scannerStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});
-    const video=document.createElement('video');video.autoplay=true;video.muted=true;video.playsInline=true;video.setAttribute('playsinline','');video.srcObject=scannerStream;box.replaceChildren(video);
-    scannerReader=new ZXing.BrowserMultiFormatReader();
-    status.textContent='Kamera aktiv – Barcode ruhig in den Bildausschnitt halten.';
-    scannerControls=await scannerReader.decodeFromStream(scannerStream,video,(result,error)=>{
-      if(result){const code=result.getText();stopScanner();searchFoods(code,true)}
-    });
+    scannerStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}}});
+    const video=document.createElement('video');video.autoplay=true;video.muted=true;video.playsInline=true;video.setAttribute('playsinline','');video.setAttribute('webkit-playsinline','');video.srcObject=scannerStream;box.replaceChildren(video);
+    await video.play();
+    status.textContent='Kamera aktiv – halte den Barcode ruhig vor die Kamera.';
+    if(window.ZXing?.BrowserMultiFormatReader){
+      scannerReader=new ZXing.BrowserMultiFormatReader();
+      scannerControls=await scannerReader.decodeFromStream(scannerStream,video,(result,error)=>{
+        if(result){const code=result.getText();stopScanner();searchFoods(code,true)}
+      });
+    }else if('BarcodeDetector' in window){
+      const detector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});
+      const tick=async()=>{if(!scannerStream||!video.isConnected)return;try{const codes=await detector.detect(video);if(codes.length){const code=codes[0].rawValue;stopScanner();searchFoods(code,true);return}}catch{}requestAnimationFrame(tick)};
+      requestAnimationFrame(tick);
+    }else{
+      status.textContent='Kamera läuft. Die Barcode-Erkennung konnte nicht geladen werden – bitte Barcode eintippen.';
+    }
   }catch(error){
     stopScanner();
     const messages={NotAllowedError:'Kamerazugriff verweigert. iPhone: Einstellungen → Safari → Kamera → Erlauben.',NotFoundError:'Es wurde keine Kamera gefunden.',NotReadableError:'Die Kamera wird gerade von einer anderen App verwendet.',OverconstrainedError:'Die Rückkamera konnte nicht gestartet werden.'};
